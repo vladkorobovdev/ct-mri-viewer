@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1.0-chk-users-role
+      author: vladkorobovdev
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE users
+              ADD CONSTRAINT chk_users_role
+              CHECK (role IN ('PATIENT', 'DOCTOR', 'TECHNICIAN', 'ADMIN'));
+      rollback:
+        - sql:
+            sql: ALTER TABLE users DROP CONSTRAINT chk_users_role;
+
+  - changeSet:
+      id: 1.0-chk-appointments-status
+      author: vladkorobovdev
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE appointments
+              ADD CONSTRAINT chk_appointments_status
+              CHECK (status IN ('SCHEDULED', 'COMPLETED', 'CANCELLED'));
+      rollback:
+        - sql:
+            sql: ALTER TABLE appointments DROP CONSTRAINT chk_appointments_status;
+
+  - changeSet:
+      id: 1.0-chk-mri-scans-status
+      author: vladkorobovdev
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE mri_scans
+              ADD CONSTRAINT chk_mri_scans_status
+              CHECK (status IN ('UNVERIFIED', 'APPROVED', 'REJECTED'));
+      rollback:
+        - sql:
+            sql: ALTER TABLE mri_scans DROP CONSTRAINT chk_mri_scans_status;

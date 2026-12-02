@@ -1,0 +1,144 @@
+databaseChangeLog:
+    - changeSet:
+          id: 1.0-fk-doctors-users
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: doctors
+                    baseColumnNames: id
+                    constraintName: fk_doctors_users
+                    referencedTableName: users
+                    referencedColumnNames: id
+                    onDelete: CASCADE
+
+    - changeSet:
+          id: 1.0-fk-patients-users
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: patients
+                    baseColumnNames: id
+                    constraintName: fk_patients_users
+                    referencedTableName: users
+                    referencedColumnNames: id
+                    onDelete: CASCADE
+
+    - changeSet:
+          id: 1.0-fk-technicians-users
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: technicians
+                    baseColumnNames: id
+                    constraintName: fk_technicians_users
+                    referencedTableName: users
+                    referencedColumnNames: id
+                    onDelete: CASCADE
+
+    - changeSet:
+          id: 1.0-fk-system-logs-users
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: system_logs
+                    baseColumnNames: user_id
+                    constraintName: fk_system_logs_users
+                    referencedTableName: users
+                    referencedColumnNames: id
+                    onDelete: RESTRICT
+
+    - changeSet:
+          id: 1.0-fk-appointments-patients
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: appointments
+                    baseColumnNames: patient_id
+                    constraintName: fk_appointments_patients
+                    referencedTableName: patients
+                    referencedColumnNames: id
+                    onDelete: RESTRICT
+
+    - changeSet:
+        id: 1.0-fk-appointments-doctors
+        author: vladkorobovdev
+        changes:
+              - addForeignKeyConstraint:
+                    baseTableName: appointments
+                    baseColumnNames: doctor_id
+                    constraintName: fk_appointments_doctors
+                    referencedTableName: doctors
+                    referencedColumnNames: id
+                    onDelete: RESTRICT
+
+    - changeSet:
+          id: 1.0-fk-mri-scans-patients
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: mri_scans
+                    baseColumnNames: patient_id
+                    constraintName: fk_mri_scans_patients
+                    referencedTableName: patients
+                    referencedColumnNames: id
+                    onDelete: RESTRICT
+
+    - changeSet:
+          id: 1.0-fk-mri-scans-technicians
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: mri_scans
+                    baseColumnNames: technician_id
+                    constraintName: fk_mri_scans_technicians
+                    referencedTableName: technicians
+                    referencedColumnNames: id
+                    onDelete: SET NULL
+
+    - changeSet:
+          id: 1.0-fk-mri-scans-doctors
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: mri_scans
+                    baseColumnNames: doctor_id
+                    constraintName: fk_mri_scans_doctors
+                    referencedTableName: doctors
+                    referencedColumnNames: id
+                    onDelete: SET NULL
+
+    - changeSet:
+          id: 1.0-fk-dicom-files-mri-scans
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: dicom_files
+                    baseColumnNames: mri_scan_id
+                    constraintName: fk_dicom_files_mri_scans
+                    referencedTableName: mri_scans
+                    referencedColumnNames: id
+                    onDelete: CASCADE
+
+    - changeSet:
+          id: 1.0-fk-annotations-dicom-files
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: annotations
+                    baseColumnNames: dicom_file_id
+                    constraintName: fk_annotations_dicom_files
+                    referencedTableName: dicom_files
+                    referencedColumnNames: id
+                    onDelete: CASCADE
+
+    - changeSet:
+          id: 1.0-fk-annotations-doctors
+          author: vladkorobovdev
+          changes:
+              - addForeignKeyConstraint:
+                    baseTableName: annotations
+                    baseColumnNames: doctor_id
+                    constraintName: fk_annotations_doctors
+                    referencedTableName: doctors
+                    referencedColumnNames: id
+                    onDelete: RESTRICT

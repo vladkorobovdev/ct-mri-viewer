@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1.0-create-technicians
+      author: vladkorobovdev
+      changes:
+        - createTable:
+            tableName: technicians
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: workstation_number
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
