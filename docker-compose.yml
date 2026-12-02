@@ -1,4 +1,9 @@
 services:
+  adminer:
+    image: adminer
+    container_name: ct-mri-viewer-adminer
+    ports:
+      - "8090:8080"
   db:
     image: postgres:16-alpine
     container_name: ct-mri-viewer-db
