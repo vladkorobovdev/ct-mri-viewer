@@ -1,0 +1,35 @@
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+  <div class="form-group">
+    <label for="login-phone" class="form-label">Telefon</label>
+    <input
+      id="login-phone"
+      type="tel"
+      formControlName="phone"
+      placeholder="+48 000 000 000"
+      class="form-input"
+    />
+    @if (loginForm.controls.phone.touched && loginForm.controls.phone.invalid) {
+      <span class="error-msg">Podaj poprawny 9-cyfrowy numer telefonu</span>
+    }
+  </div>
+
+  <div class="form-group">
+    <label for="login-pesel" class="form-label">PESEL</label>
+    <input
+      id="login-pesel"
+      type="text"
+      inputmode="numeric"
+      maxlength="11"
+      formControlName="pesel"
+      placeholder="00000000000"
+      class="form-input"
+    />
+    @if (loginForm.controls.pesel.touched && loginForm.controls.pesel.invalid) {
+      <span class="error-msg">PESEL musi składać się z 11 cyfr</span>
+    }
+  </div>
+
+  <button type="submit" class="submit-btn">
+    Zaloguj się
+  </button>
+</form>

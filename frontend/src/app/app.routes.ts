@@ -1,3 +1,24 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: 'auth',
+    loadChildren: () => {
+      return import('./features/auth/auth.routes')
+        .then(m => m.AUTH_ROUTES)
+    }
+  },
+
+  // TODO: replace with guards / home page
+  {
+    path: '',
+    redirectTo: 'auth',
+    pathMatch: 'full',
+  },
+
+  // TODO: create error 404 not found page for unmatched routes
+  // {
+  //   path: '**',
+  //   component: ErrorPage
+  // }
+];

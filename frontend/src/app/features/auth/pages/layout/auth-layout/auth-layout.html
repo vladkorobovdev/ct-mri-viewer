@@ -1,0 +1,31 @@
+<div class="auth-wrapper">
+  <section class="auth-brand">
+    <div class="brand-content">
+      <span class="brand-subtitle">MRI Portal</span>
+      <h1 class="brand-title">Badania MRI w<br />jednym miejscu</h1>
+    </div>
+  </section>
+
+  <main class="auth-main">
+    <div class="auth-container">
+      <nav class="auth-tabs">
+        <a
+          routerLink="login"
+          routerLinkActive="active"
+          class="tab-btn">
+          Logowanie
+        </a>
+        <a
+          routerLink="register"
+          routerLinkActive="active"
+          class="tab-btn">
+          Rejestracja
+        </a>
+      </nav>
+
+      <div class="auth-form-slot">
+        <router-outlet />
+      </div>
+    </div>
+  </main>
+</div>
