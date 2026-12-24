@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Auth } from '../../../../core/auth/auth';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -8,6 +9,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
   templateUrl: './register.page.html',
 })
 export class RegisterPage {
+  private authService = inject(Auth);
   private fb = inject(FormBuilder);
 
   registerForm = this.fb.nonNullable.group({
@@ -19,16 +21,20 @@ export class RegisterPage {
     ],
     pesel: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
     email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]], // TODO: add some logic for creating a strong password
   });
 
-  onSubmit(): void {
+  async onSubmit() {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       return;
     }
 
     const payload = this.registerForm.getRawValue();
-    console.log('Register payload:', payload);
+    const res = await this.authService.signUp(payload.email, payload.password); // TODO: add the rest of payload later
+    console.log(res);
+
+
     // TODO: AuthService.register(payload)
   }
 }

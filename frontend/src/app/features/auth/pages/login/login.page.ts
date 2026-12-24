@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Auth } from '../../../../core/auth/auth';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -8,24 +9,28 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
   templateUrl: './login.page.html',
 })
 export class LoginPage {
+  private authService = inject(Auth)
   private fb = inject(FormBuilder);
 
   loginForm = this.fb.nonNullable.group({
-    phone: [
+    email: [
       '',
-      [Validators.required, Validators.pattern(/^(\+48)?\s?\d{3}[\s-]?\d{3}[\s-]?\d{3}$/)],
+      [Validators.required],
     ],
-    pesel: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
+    password: ['', [Validators.required]],
   });
 
-  onSubmit(): void {
+  async onSubmit() {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
 
     const payload = this.loginForm.getRawValue();
-    console.log('Login payload:', payload);
+    const res = await this.authService.signIn(payload.email, payload.password)
+    console.log(res);
+
+
     // TODO: AuthService.login(payload)
   }
 }
