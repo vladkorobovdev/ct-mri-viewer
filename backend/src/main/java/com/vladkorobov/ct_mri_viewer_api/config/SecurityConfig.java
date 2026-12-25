@@ -39,6 +39,7 @@ public class SecurityConfig {
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(SWAGGER_WHITELIST).permitAll()
                                         // .anyRequest().permitAll() // Now there's no auth
+                                                .requestMatchers("/api/auth/login").permitAll()
                                          .anyRequest().authenticated()
                                 // TODO: add security check to routes
                                 )
