@@ -13,9 +13,13 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -25,30 +29,31 @@ public class SecurityConfig {
         private String jwtSecret;
 
         private static final String[] SWAGGER_WHITELIST = {
-                "/v3/api-docs/**",
-                "/swagger-ui/**",
-                "/swagger-ui.html"
+                        "/v3/api-docs/**",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html"
         };
 
         @Bean
-        public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
+        public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter)
+                        throws Exception {
                 http
+                                .cors(cors -> cors.configurationSource(CorsConfigurationSource))
                                 .csrf(AbstractHttpConfigurer::disable)
                                 .sessionManagement(session -> session
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(SWAGGER_WHITELIST).permitAll()
-                                        // .anyRequest().permitAll() // Now there's no auth
+                                                // .anyRequest().permitAll() // Now there's no auth
                                                 .requestMatchers("/api/auth/login").permitAll()
-                                         .anyRequest().authenticated()
+                                                .anyRequest().authenticated()
                                 // TODO: add security check to routes
                                 )
-                        .oauth2ResourceServer(oauth2 -> oauth2
-                                .jwt(jwt -> jwt
-                                        .decoder(jwtDecoder())
-                                        .jwtAuthenticationConverter(jwtAuthenticationConverter())
-                               )
-                        );
+                                .oauth2ResourceServer(oauth2 -> oauth2
+                                                .jwt(jwt -> jwt
+                                                                .decoder(jwtDecoder())
+                                                                .jwtAuthenticationConverter(
+                                                                                jwtAuthenticationConverter())));
 
                 return http.build();
         }
@@ -59,8 +64,8 @@ public class SecurityConfig {
                 SecretKeySpec secretKey = new SecretKeySpec(keyBytes, "HmacSHA256");
 
                 return NimbusJwtDecoder.withSecretKey(secretKey)
-                        .macAlgorithm(MacAlgorithm.HS256)
-                        .build();
+                                .macAlgorithm(MacAlgorithm.HS256)
+                                .build();
         }
 
         @Bean
@@ -72,5 +77,19 @@ public class SecurityConfig {
                 JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
                 jwtConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
                 return jwtConverter;
+        }
+
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
+                CorsConfiguration configuration = new CorsConfiguration();
+                configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+                configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+                configuration.setAllowedHeaders(List.of("*"));
+                configuration.setAllowCredentials(true);
+
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", configuration);
+                return source;
+
         }
 }
