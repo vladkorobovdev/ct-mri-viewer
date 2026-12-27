@@ -4,23 +4,43 @@
 
     <div class="tool-group">
       <span class="group-label">Narzędzia</span>
-      <button type="button" class="sidebar-btn" (click)="setActiveTool('WindowLevel')">
+      <button
+        type="button"
+        class="sidebar-btn"
+        [class.active]="activeTool() === 'WindowLevel'"
+        (click)="setActiveTool('WindowLevel')">
         Jasność / Kontrast (LPM)
       </button>
-      <button type="button" class="sidebar-btn" (click)="setActiveTool('Length')">
+      <button
+        type="button"
+        class="sidebar-btn"
+        [class.active]="activeTool() === 'Length'"
+        (click)="setActiveTool('Length')">
         Linijka (LPM)
       </button>
     </div>
 
     <div class="tool-group">
       <span class="group-label">Płaszczyzna</span>
-      <button type="button" class="sidebar-btn" (click)="changeOrientation('SAGITTAL')">
+      <button
+        type="button"
+        class="sidebar-btn"
+        [class.active]="activeOrientation() === 'SAGITTAL'"
+        (click)="changeOrientation('SAGITTAL')">
         Widok z boku (Sagittal)
       </button>
-      <button type="button" class="sidebar-btn" (click)="changeOrientation('CORONAL')">
+      <button
+        type="button"
+        class="sidebar-btn"
+        [class.active]="activeOrientation() === 'CORONAL'"
+        (click)="changeOrientation('CORONAL')">
         Widok z przodu (Coronal)
       </button>
-      <button type="button" class="sidebar-btn" (click)="changeOrientation('AXIAL')">
+      <button
+        type="button"
+        class="sidebar-btn"
+        [class.active]="activeOrientation() === 'AXIAL'"
+        (click)="changeOrientation('AXIAL')">
         Widok z góry (Axial)
       </button>
     </div>

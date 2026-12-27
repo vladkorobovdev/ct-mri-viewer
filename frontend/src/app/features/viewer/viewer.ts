@@ -1,5 +1,4 @@
-
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, signal } from '@angular/core';
 import { api } from 'dicomweb-client';
 import { init as dicomImageLoaderInit, wadors } from '@cornerstonejs/dicom-image-loader';
 import {
@@ -36,6 +35,9 @@ export class Viewer implements OnInit {
   private readonly viewportId = 'CT_STACK';
   private readonly toolGroupId = 'MY_TOOL_GROUP';
   private renderingEngine?: RenderingEngine;
+
+  activeTool = signal<'WindowLevel' | 'Length'>('WindowLevel');
+  activeOrientation = signal<'SAGITTAL' | 'CORONAL' | 'AXIAL'>('SAGITTAL');
 
   ngOnInit() {
     this.setup();
@@ -151,7 +153,6 @@ export class Viewer implements OnInit {
     viewport.setVolumes([{ volumeId }]);
     viewport.render();
 
-    // --- Подключаем инструменты ---
     this.setupTools();
   }
 
@@ -171,19 +172,15 @@ export class Viewer implements OnInit {
     toolGroup.addTool(StackScrollTool.toolName);
     toolGroup.addTool(LengthTool.toolName);
 
-    // Левая кнопка: Яркость/контраст
     toolGroup.setToolActive(WindowLevelTool.toolName, {
       bindings: [{ mouseButton: csToolsEnums.MouseBindings.Primary }],
     });
-    // Правая кнопка: Зум
     toolGroup.setToolActive(ZoomTool.toolName, {
       bindings: [{ mouseButton: csToolsEnums.MouseBindings.Secondary }],
     });
-    // Средняя кнопка (колесико): Перемещение
     toolGroup.setToolActive(PanTool.toolName, {
       bindings: [{ mouseButton: csToolsEnums.MouseBindings.Auxiliary }],
     });
-    // Прокрутка колесика: Листание срезов
     toolGroup.setToolActive(StackScrollTool.toolName, {
       bindings: [{ mouseButton: csToolsEnums.MouseBindings.Wheel }],
     });
@@ -191,8 +188,9 @@ export class Viewer implements OnInit {
     toolGroup.addViewport(this.viewportId, this.renderingEngineId);
   }
 
-  // Переключение инструмента на левой кнопке мыши
   setActiveTool(toolName: 'WindowLevel' | 'Length') {
+    this.activeTool.set(toolName);
+
     const toolGroup = ToolGroupManager.getToolGroup(this.toolGroupId);
     if (!toolGroup) return;
 
@@ -206,8 +204,9 @@ export class Viewer implements OnInit {
     });
   }
 
-  // Смена плоскости среза (MPR)
   changeOrientation(axis: 'SAGITTAL' | 'CORONAL' | 'AXIAL') {
+    this.activeOrientation.set(axis);
+
     const viewport = this.renderingEngine?.getViewport(this.viewportId) as Types.IVolumeViewport;
     if (!viewport) return;
 
@@ -216,7 +215,6 @@ export class Viewer implements OnInit {
     viewport.render();
   }
 
-  // Сброс масштаба и положения
   resetCamera() {
     const viewport = this.renderingEngine?.getViewport(this.viewportId) as Types.IVolumeViewport;
     if (!viewport) return;
@@ -225,4 +223,3 @@ export class Viewer implements OnInit {
     viewport.render();
   }
 }
-
