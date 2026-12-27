@@ -38,7 +38,7 @@ public class SecurityConfig {
         public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter)
                         throws Exception {
                 http
-                                .cors(cors -> cors.configurationSource(CorsConfigurationSource))
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                                 .csrf(AbstractHttpConfigurer::disable)
                                 .sessionManagement(session -> session
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
