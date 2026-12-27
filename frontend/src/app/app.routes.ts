@@ -16,6 +16,14 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
 
+  // TODO: remove, now it's just a demo page
+  {
+    path: 'viewer',
+    loadComponent: () => {
+      return import('./features/viewer/viewer').then(m => m.Viewer)
+    }
+  }
+
   // TODO: create error 404 not found page for unmatched routes
   // {
   //   path: '**',

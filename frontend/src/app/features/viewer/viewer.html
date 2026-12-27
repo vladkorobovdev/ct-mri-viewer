@@ -1,0 +1,15 @@
+<div style="margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between">
+  <button (click)="setActiveTool('WindowLevel')">Jasność / Kontrast (LPM)</button>
+  <button (click)="setActiveTool('Length')">Linijka (LPM)</button>
+  <button (click)="changeOrientation('SAGITTAL')">Widok z boku (Sagittal)</button>
+  <button (click)="changeOrientation('CORONAL')">Widok z przodu (Coronal)</button>
+  <button (click)="changeOrientation('AXIAL')">Widok z góry (Axial)</button>
+  <button (click)="resetCamera()">Resetuj widok</button>
+</div>
+<div
+  #viewportElement
+  (contextmenu)="$event.preventDefault()"
+  [style.width.px]="512"
+  [style.height.px]="512"
+  [style.backgroundColor]="'#000'"
+></div>

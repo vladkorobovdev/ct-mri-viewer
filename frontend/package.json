@@ -19,7 +19,16 @@
     "@angular/router": "^22.3.0",
     "@supabase/auth-js": "^2.121.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "@cornerstonejs/core": "^5.8.0",
+    "@cornerstonejs/dicom-image-loader": "^5.8.0",
+    "@cornerstonejs/tools": "^5.8.0",
+    "dicom-parser": "1.8.21",
+    "dicomweb-client": "0.11.2",
+    "events": "^3.3.0",
+    "fs": "file:stubs/node-builtin",
+    "path": "file:stubs/node-builtin",
+    "url": "^0.11.4"
   },
   "devDependencies": {
     "@angular/build": "^22.3.0",

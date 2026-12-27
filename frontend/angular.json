@@ -22,10 +22,41 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "charlswasm_decode.wasm",
+                "input": "node_modules/@cornerstonejs/codec-charls/dist",
+                "output": "codecs"
+              },
+              {
+                "glob": "libjpegturbowasm_decode.wasm",
+                "input": "node_modules/@cornerstonejs/codec-libjpeg-turbo-8bit/dist",
+                "output": "codecs"
+              },
+              {
+                "glob": "openjpegwasm_decode.wasm",
+                "input": "node_modules/@cornerstonejs/codec-openjpeg/dist",
+                "output": "codecs"
+              },
+              {
+                "glob": "openjphjs.wasm",
+                "input": "node_modules/@cornerstonejs/codec-openjph/dist",
+                "output": "codecs"
               }
             ],
-            "styles": [
-              "src/styles.css"
+            "styles": ["src/styles.css"],
+            "webWorkerTsConfig": "tsconfig.worker.json",
+            "allowedCommonJsDependencies": [
+              "@cornerstonejs/codec-charls",
+              "@cornerstonejs/codec-libjpeg-turbo-8bit",
+              "@cornerstonejs/codec-openjpeg",
+              "@cornerstonejs/codec-openjph",
+              "dicom-parser",
+              "fast-deep-equal",
+              "lodash.get",
+              "seedrandom",
+              "spark-md5",
+              "xmlbuilder2"
             ]
           },
           "configurations": {
