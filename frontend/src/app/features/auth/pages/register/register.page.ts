@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Auth } from '../../../../core/auth/auth';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -11,6 +12,7 @@ import { Auth } from '../../../../core/auth/auth';
 export class RegisterPage {
   private authService = inject(Auth);
   private fb = inject(FormBuilder);
+  private router = inject(Router);
 
   registerForm = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.minLength(3)]],
@@ -32,9 +34,9 @@ export class RegisterPage {
 
     const payload = this.registerForm.getRawValue();
     const res = await this.authService.signUp(payload.email, payload.password); // TODO: add the rest of payload later
-    console.log(res);
 
+    await this.authService.signIn(payload.email, payload.password);
 
-    // TODO: AuthService.register(payload)
+    await this.router.navigateByUrl('/');
   }
 }

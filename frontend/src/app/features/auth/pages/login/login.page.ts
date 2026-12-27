@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Auth } from '../../../../core/auth/auth';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -9,14 +10,13 @@ import { Auth } from '../../../../core/auth/auth';
   templateUrl: './login.page.html',
 })
 export class LoginPage {
-  private authService = inject(Auth)
+  private authService = inject(Auth);
   private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   loginForm = this.fb.nonNullable.group({
-    email: [
-      '',
-      [Validators.required],
-    ],
+    email: ['', [Validators.required]],
     password: ['', [Validators.required]],
   });
 
@@ -27,10 +27,13 @@ export class LoginPage {
     }
 
     const payload = this.loginForm.getRawValue();
-    const res = await this.authService.signIn(payload.email, payload.password)
-    console.log(res);
+    const res = await this.authService.signIn(payload.email, payload.password);
 
+    await this.authService.signIn(payload.email, payload.password);
 
-    // TODO: AuthService.login(payload)
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
+    const safeUrl = returnUrl.startsWith('/') ? returnUrl : '/'; // Open Redirect protection - Internal-only redirects (Restrict redirects to internal URLs / same domain)
+
+    await this.router.navigateByUrl(safeUrl);
   }
 }
