@@ -1,15 +1,38 @@
-<div style="margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between">
-  <button (click)="setActiveTool('WindowLevel')">Jasność / Kontrast (LPM)</button>
-  <button (click)="setActiveTool('Length')">Linijka (LPM)</button>
-  <button (click)="changeOrientation('SAGITTAL')">Widok z boku (Sagittal)</button>
-  <button (click)="changeOrientation('CORONAL')">Widok z przodu (Coronal)</button>
-  <button (click)="changeOrientation('AXIAL')">Widok z góry (Axial)</button>
-  <button (click)="resetCamera()">Resetuj widok</button>
+<div class="dicom-page">
+  <aside class="dicom-sidebar">
+    <div class="brand-logo">MRI Portal</div>
+
+    <div class="tool-group">
+      <span class="group-label">Narzędzia</span>
+      <button type="button" class="sidebar-btn" (click)="setActiveTool('WindowLevel')">
+        Jasność / Kontrast (LPM)
+      </button>
+      <button type="button" class="sidebar-btn" (click)="setActiveTool('Length')">
+        Linijka (LPM)
+      </button>
+    </div>
+
+    <div class="tool-group">
+      <span class="group-label">Płaszczyzna</span>
+      <button type="button" class="sidebar-btn" (click)="changeOrientation('SAGITTAL')">
+        Widok z boku (Sagittal)
+      </button>
+      <button type="button" class="sidebar-btn" (click)="changeOrientation('CORONAL')">
+        Widok z przodu (Coronal)
+      </button>
+      <button type="button" class="sidebar-btn" (click)="changeOrientation('AXIAL')">
+        Widok z góry (Axial)
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <button type="button" class="sidebar-btn reset-btn" (click)="resetCamera()">
+        Resetuj widok
+      </button>
+    </div>
+  </aside>
+
+  <main class="dicom-workspace">
+    <div #viewportElement class="dicom-viewport" (contextmenu)="$event.preventDefault()"></div>
+  </main>
 </div>
-<div
-  #viewportElement
-  (contextmenu)="$event.preventDefault()"
-  [style.width.px]="512"
-  [style.height.px]="512"
-  [style.backgroundColor]="'#000'"
-></div>
