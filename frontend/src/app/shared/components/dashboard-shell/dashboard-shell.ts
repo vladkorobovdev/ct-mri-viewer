@@ -5,6 +5,7 @@ import { filter, map, startWith } from 'rxjs';
 import { ROLE_NAVIGATION } from '../../../core/access/navigation.config';
 import { UserRole } from '../../../core/access/roles';
 import { SidebarNav } from '../sidebar-nav/sidebar-nav';
+import { Auth } from '../../../core/auth/auth';
 
 @Component({
   selector: 'app-dashboard-shell',
@@ -15,6 +16,7 @@ import { SidebarNav } from '../sidebar-nav/sidebar-nav';
 export class DashboardShell {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private authService = inject(Auth);
 
   private navEnd$ = this.router.events.pipe(
     filter((e): e is NavigationEnd => e instanceof NavigationEnd),
@@ -47,4 +49,13 @@ export class DashboardShell {
   });
 
   navItems = computed(() => ROLE_NAVIGATION[this.currentRole()]);
+
+  async onLogout(): Promise<void> {
+    try {
+      await this.authService.signOut();
+      await this.router.navigate(['/auth']);
+    } catch (error) {
+      console.error('Error while logging out:', error);
+    }
+  }
 }

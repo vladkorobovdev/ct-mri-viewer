@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { NavItem } from '../../../core/access/navigation.config';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -10,4 +10,5 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class SidebarNav {
   items = input.required<NavItem[]>();
+  logout = output<void>();
 }

@@ -52,3 +52,15 @@
   color: var(--text-white);
   font-weight: 600;
 }
+
+.logout-btn {
+  margin-top: auto;
+  border-color: #d1d5db;
+  color: #4b5563;
+}
+
+.logout-btn:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+  background-color: var(--bg-light);
+}

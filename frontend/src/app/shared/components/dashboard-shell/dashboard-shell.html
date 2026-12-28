@@ -1,5 +1,5 @@
 <div class="shell-layout">
-  <app-sidebar-nav [items]="navItems()" />
+  <app-sidebar-nav [items]="navItems()" (logout)="onLogout()" />
 
   <div class="shell-workspace">
     <header class="workspace-header">
