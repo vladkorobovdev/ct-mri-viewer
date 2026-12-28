@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth-guard';
 import { guestGuard } from './core/auth/guest-guard';
+import { NotFound } from './features/errors/not-found/not-found';
 
 export const routes: Routes = [
   {
@@ -18,7 +19,6 @@ export const routes: Routes = [
     redirectTo: 'viewer',
     pathMatch: 'full',
   },
-
   // TODO: remove, now it's just a demo page
   {
     path: 'viewer',
@@ -26,11 +26,9 @@ export const routes: Routes = [
       return import('./features/viewer/viewer').then(m => m.Viewer)
     },
     canActivate: [authGuard],
+  },
+  {
+    path: '**',
+    component: NotFound
   }
-
-  // TODO: create error 404 not found page for unmatched routes
-  // {
-  //   path: '**',
-  //   component: ErrorPage
-  // }
 ];
