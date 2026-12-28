@@ -55,8 +55,6 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/ct_mri_viewer_db
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=root
-    volumes:
-      - gradle_cache:/root/.gradle
     develop:
       watch:
         - action: sync+restart
@@ -95,4 +93,3 @@ services:
           target: /app/package-lock.json
 volumes:
   ct_mri_viewer_postgres_data:
-  gradle_cache:

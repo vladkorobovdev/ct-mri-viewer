@@ -1,10 +1,11 @@
-import { Component, ElementRef, OnInit, ViewChild, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, signal } from '@angular/core';
 import { api } from 'dicomweb-client';
 import { init as dicomImageLoaderInit, wadors } from '@cornerstonejs/dicom-image-loader';
 import {
   RenderingEngine,
   Enums,
   volumeLoader,
+  cache,
   getWebWorkerManager,
   type Types,
   init as csRenderInit,
@@ -27,13 +28,14 @@ import {
   styleUrl: './viewer.css',
   templateUrl: './viewer.html',
 })
-export class Viewer implements OnInit {
+export class Viewer implements OnInit, OnDestroy {
   @ViewChild('viewportElement', { static: true }) viewportElement!: ElementRef;
   private running = false;
 
   private readonly renderingEngineId = 'myRenderingEngine';
   private readonly viewportId = 'CT_STACK';
   private readonly toolGroupId = 'MY_TOOL_GROUP';
+  private readonly volumeId = 'myVolume';
   private renderingEngine?: RenderingEngine;
 
   activeTool = signal<'WindowLevel' | 'Length'>('WindowLevel');
@@ -43,6 +45,21 @@ export class Viewer implements OnInit {
     this.setup();
   }
 
+  ngOnDestroy() {
+    ToolGroupManager.destroyToolGroup(this.toolGroupId);
+
+    if (this.renderingEngine) {
+      this.renderingEngine.destroy();
+      this.renderingEngine = undefined;
+    }
+
+    if (cache.getVolume(this.volumeId)) {
+      cache.removeVolumeLoadObject(this.volumeId);
+    }
+
+    this.running = false;
+  }
+
   async setup() {
     if (this.running) {
       return;
@@ -50,17 +67,17 @@ export class Viewer implements OnInit {
     this.running = true;
 
     async function createImageIdsAndCacheMetaData({
-      // @ts-ignore
-      StudyInstanceUID,
-      // @ts-ignore
-      SeriesInstanceUID,
-      // @ts-ignore
-      SOPInstanceUID = null,
-      // @ts-ignore
-      wadoRsRoot,
-      // @ts-ignore
-      client = null,
-    }) {
+                                                    // @ts-ignore
+                                                    StudyInstanceUID,
+                                                    // @ts-ignore
+                                                    SeriesInstanceUID,
+                                                    // @ts-ignore
+                                                    SOPInstanceUID = null,
+                                                    // @ts-ignore
+                                                    wadoRsRoot,
+                                                    // @ts-ignore
+                                                    client = null,
+                                                  }) {
       const SOP_INSTANCE_UID = '00080018';
       const SERIES_INSTANCE_UID = '0020000E';
 
@@ -128,6 +145,8 @@ export class Viewer implements OnInit {
       wadoRsRoot: 'https://d14fa38qiwhyfd.cloudfront.net/dicomweb',
     });
 
+    if (!this.running) return;
+
     this.renderingEngine = new RenderingEngine(this.renderingEngineId);
 
     const viewportInput = {
@@ -143,14 +162,13 @@ export class Viewer implements OnInit {
 
     const viewport = this.renderingEngine.getViewport(this.viewportId) as Types.IVolumeViewport;
 
-    const volumeId = 'myVolume';
-    const volume = await volumeLoader.createAndCacheVolume(volumeId, {
+    const volume = await volumeLoader.createAndCacheVolume(this.volumeId, {
       imageIds,
     });
 
     (volume as any).load();
 
-    viewport.setVolumes([{ volumeId }]);
+    viewport.setVolumes([{ volumeId: this.volumeId }]);
     viewport.render();
 
     this.setupTools();
