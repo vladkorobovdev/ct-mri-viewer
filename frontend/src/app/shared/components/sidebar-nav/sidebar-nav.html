@@ -1,0 +1,15 @@
+<aside class="sidebar">
+  <a routerLink="/" class="brand-logo">MRI Portal</a>
+
+  <nav class="nav-list">
+    @for (item of items(); track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item">
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+</aside>

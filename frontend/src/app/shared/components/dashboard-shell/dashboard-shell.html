@@ -1,0 +1,18 @@
+<div class="shell-layout">
+  <app-sidebar-nav [items]="navItems()" />
+
+  <div class="shell-workspace">
+    <header class="workspace-header">
+      @if (pageTitle()) {
+        <h1 class="workspace-title">{{ pageTitle() }}</h1>
+      }
+      <div class="workspace-actions">
+        <ng-content select="[header-actions]" />
+      </div>
+    </header>
+
+    <main class="workspace-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
