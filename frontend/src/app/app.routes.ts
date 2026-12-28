@@ -2,33 +2,67 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth-guard';
 import { guestGuard } from './core/auth/guest-guard';
 import { NotFound } from './features/errors/not-found/not-found';
+import { DashboardShell } from './shared/components/dashboard-shell/dashboard-shell';
 
 export const routes: Routes = [
   {
     path: 'auth',
-    loadChildren: () => {
-      return import('./features/auth/auth.routes')
-        .then(m => m.AUTH_ROUTES)
-    },
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
     canActivate: [guestGuard],
   },
 
-  // TODO: replace viewer with dashboard / home page
   {
-    path: '',
-    redirectTo: 'viewer',
-    pathMatch: 'full',
+    path: 'dashboard',
+    component: DashboardShell,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'patient',
+        // canActivate: [roleGuard(['patient'])],
+        loadChildren: () =>
+          import('./features/patient-panel/patient.routes').then((m) => m.PATIENT_ROUTES),
+      },
+      {
+        path: 'technician',
+        // canActivate: [roleGuard(['technician'])],
+        loadChildren: () =>
+          import('./features/technician-panel/technician.routes').then((m) => m.TECHNICIAN_ROUTES),
+      },
+      {
+        path: 'doctor',
+        // canActivate: [roleGuard(['doctor'])],
+        loadChildren: () =>
+          import('./features/doctor-panel/doctor.routes').then((m) => m.DOCTOR_ROUTES),
+      },
+      {
+        path: 'admin',
+        // canActivate: [roleGuard(['admin'])],
+        loadChildren: () =>
+          import('./features/admin-panel/admin.routes').then((m) => m.ADMIN_ROUTES),
+      },
+      {
+        path: '',
+        redirectTo: 'patient',
+        pathMatch: 'full',
+      },
+    ],
   },
+
   // TODO: remove, now it's just a demo page
   {
     path: 'viewer',
-    loadComponent: () => {
-      return import('./features/viewer/viewer').then(m => m.Viewer)
-    },
+    loadComponent: () => import('./features/viewer/viewer').then((m) => m.Viewer),
     canActivate: [authGuard],
   },
+
+  {
+    path: '',
+    redirectTo: 'dashboard',
+    pathMatch: 'full',
+  },
+
   {
     path: '**',
-    component: NotFound
-  }
+    component: NotFound,
+  },
 ];

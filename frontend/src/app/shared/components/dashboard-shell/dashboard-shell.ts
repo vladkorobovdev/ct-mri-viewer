@@ -1,29 +1,41 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
-import { UserRole } from '../../../core/access/roles';
 import { ROLE_NAVIGATION } from '../../../core/access/navigation.config';
+import { UserRole } from '../../../core/access/roles';
 import { SidebarNav } from '../sidebar-nav/sidebar-nav';
 
 @Component({
-  imports: [SidebarNav, RouterOutlet],
   selector: 'app-dashboard-shell',
-  styleUrl: './dashboard-shell.css',
+  imports: [RouterOutlet, SidebarNav],
   templateUrl: './dashboard-shell.html',
+  styleUrl: './dashboard-shell.css',
 })
 export class DashboardShell {
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
-  pageTitle = input<string>('');
+  private navEnd$ = this.router.events.pipe(
+    filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+    startWith(null),
+  );
 
-  private currentUrl = toSignal(
-    this.router.events.pipe(
-      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects),
-      startWith(this.router.url),
+  private currentUrl = toSignal(this.navEnd$.pipe(map(() => this.router.url)), {
+    initialValue: this.router.url,
+  });
+
+  pageTitle = toSignal(
+    this.navEnd$.pipe(
+      map(() => {
+        let active = this.route;
+        while (active.firstChild) {
+          active = active.firstChild;
+        }
+        return (active.snapshot?.data?.['title'] ?? active.snapshot?.title ?? '') as string;
+      }),
     ),
-    { initialValue: this.router.url },
+    { initialValue: '' },
   );
 
   currentRole = computed<UserRole>(() => {
