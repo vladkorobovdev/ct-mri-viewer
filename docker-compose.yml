@@ -7,7 +7,7 @@ services:
     image: postgres:16-alpine
     restart: no
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_USER: root
       POSTGRES_PASSWORD: root
       POSTGRES_DB: ct_mri_viewer_db
     ports:
@@ -16,34 +16,10 @@ services:
       - ct_mri_viewer_postgres_data:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d ct_mri_viewer_db"]
+      test: ["CMD-SHELL", "pg_isready -U root -d ct_mri_viewer_db"]
       interval: 5s
       timeout: 5s
       retries: 5
-
-  supabase-auth:
-    image: supabase/auth:v2.200.0
-    restart: no
-    ports:
-      - "9999:9999"
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      GOTRUE_API_HOST: 0.0.0.0
-      GOTRUE_API_PORT: 9999
-      API_EXTERNAL_URL: http://localhost:9999
-
-      GOTRUE_DB_DRIVER: postgres
-      DATABASE_URL: postgres://postgres:root@db:5432/ct_mri_viewer_db?sslmode=disable&search_path=auth
-
-      GOTRUE_SITE_URL: http://localhost:4200
-      GOTRUE_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
-      GOTRUE_JWT_EXP: 3600
-      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
-
-      GOTRUE_DISABLE_SIGNUP: "false"
-      GOTRUE_MAILER_AUTOCONFIRM: "true"
 
   backend:
     build: ./backend/
@@ -53,8 +29,11 @@ services:
       - "5005:5005"
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/ct_mri_viewer_db
-      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=root
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_PASSWORD=session
     develop:
       watch:
         - action: sync+restart
@@ -68,6 +47,8 @@ services:
           target: /app/build.gradle
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   frontend:
@@ -91,5 +72,36 @@ services:
         - action: rebuild
           path: ./frontend/package-lock.json
           target: /app/package-lock.json
+
+  redis:
+    image: redis:alpine
+    container_name: ct_mri_sessions_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass session
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "session", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: redisinsight
+    restart: always
+    ports:
+      - "5540:5540"
+    environment:
+      - RI_REDIS_HOST=redis
+      - RI_REDIS_PORT=6379
+      - RI_REDIS_ALIAS=Local CT MRI SESSIONS Redis
+      - RI_REDIS_PASSWORD=session
+    volumes:
+      - redisinsight_data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
 volumes:
   ct_mri_viewer_postgres_data:
+  redisinsight_data:
