@@ -1,47 +1,79 @@
 package com.vladkorobov.ct_mri_viewer_api.controller;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
-import io.swagger.v3.oas.annotations.media.Schema;
-
-import org.springframework.http.MediaType;
+import com.vladkorobov.ct_mri_viewer_api.model.dto.AuthDTO;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestClient;
 
-import java.util.Map;
+import static org.springframework.http.HttpStatus.CREATED;
+import static org.springframework.http.HttpStatus.OK;
 
 @RestController
-@RequestMapping("/api/auth")
-class AuthController {
+@RequestMapping(path = "/api/v1/auth")
+public class AuthController {
 
-    public record LoginRequest(
-            @Schema(example = "string@example.com") // TODO: remove later. for demo use
-            String email,
-            String password) {
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
     }
 
-    public record SupabaseAuthResponse(
-            @JsonProperty("access_token") String accessToken) {
+    /**
+     * Public APIs called when registering an employee
+     *
+     * @param authDTO
+     * @return ResponseEntity
+     * **/
+    @PostMapping(path = "/register")
+    public ResponseEntity<?> register(@Valid @RequestBody AuthDTO authDTO) {
+        return ResponseEntity
+                .status(CREATED)
+                .body(this.authService.register(authDTO));
     }
 
-    @GetMapping("check-access")
-    public ResponseEntity<Map<String, String>> test() {
-        return ResponseEntity.ok(Map.of("Access", "Granted"));
+    /**
+     * Public API that allows an employee to login
+     *
+     * @param authDTO
+     * @param request
+     * @param response
+     * @return AuthResponse
+     * **/
+    @PostMapping(path = "/login")
+    public ResponseEntity<?> loginEmployee(
+            @Valid @RequestBody AuthDTO authDTO,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        return new ResponseEntity<>(authService.login(authDTO, request, response), OK);
     }
 
-    @PostMapping("login")
-    public ResponseEntity<Map<String, String>> login(
-            @RequestBody LoginRequest dto) {
-        RestClient restClient = RestClient.create();
 
-        SupabaseAuthResponse response = restClient.post()
-                .uri("http://supabase-auth:9999/token?grant_type=password")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("email", dto.email, "password", dto.password))
-                .retrieve()
-                .body(SupabaseAuthResponse.class);
-
-        return ResponseEntity.ok(Map.of("access token", response.accessToken));
+    /**
+     * Protected route only employees with the role ADMIN can hit
+     *
+     * @param authentication
+     * @return String
+     * **/
+    @GetMapping(path = "/authenticated")
+    @PreAuthorize(value = "hasAuthority('ADMIN')")
+    public String getAuthenticated(Authentication authentication) {
+        return "Admin name is " + authentication.getName();
     }
+
+    /**
+     * Protected route. Any authenticated employee can his this
+     *
+     * @param authentication
+     * @return String
+     * **/
+    @GetMapping(path = "/employee")
+    public String onlyEmployeesCanHitThisRoute(Authentication authentication) {
+        return "An Admin or Employee can hit this rout. Employees name is " + authentication.getName();
+    }
+
 }

@@ -1,6 +1,6 @@
 package com.vladkorobov.ct_mri_viewer_api.model;
 
-import com.vladkorobov.ct_mri_viewer_api.model.enums.ScanStatus;
+import com.vladkorobov.ct_mri_viewer_api.model.enumeration.ScanStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
