@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public record SignupDTO(
         @JsonProperty("first_name") String firstName,
-        @JsonProperty("second_name") String lastName,
+        @JsonProperty("last_name") String lastName,
         @JsonProperty("email") String email,
         @JsonProperty("pesel") String pesel,
         @JsonProperty("phone") String phone,

@@ -4,8 +4,8 @@ export interface LoginRequest {
 }
 
 export interface SignupRequest {
-  firstName: string;
-  secondName: string;
+  first_name: string;
+  last_name: string;
   email: string;
   password: string;
   pesel: string;

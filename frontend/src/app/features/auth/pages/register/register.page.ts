@@ -17,8 +17,8 @@ export class RegisterPage {
   private router = inject(Router);
 
   registerForm = this.fb.nonNullable.group({
-    firstName: ['', [Validators.required, Validators.minLength(3)]],
-    secondName: ['', [Validators.required, Validators.minLength(3)]],
+    first_name: ['', [Validators.required, Validators.minLength(3)]],
+    last_name: ['', [Validators.required, Validators.minLength(3)]],
     phone: [
       '',
       [Validators.required, Validators.pattern(/^(\+48)?\s?\d{3}[\s-]?\d{3}[\s-]?\d{3}$/)],
