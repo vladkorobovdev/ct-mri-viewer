@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpInterceptorFn } from '@angular/common/http';
-import { authInterceptor } from './auth-interceptor';
+import { credentialsInterceptor } from './credentials-interceptor';
 
-describe('authInterceptor', () => {
+describe('credentialsInterceptor', () => {
   const interceptor: HttpInterceptorFn = (req, next) =>
-    TestBed.runInInjectionContext(() => authInterceptor(req, next));
+    TestBed.runInInjectionContext(() => credentialsInterceptor(req, next));
 
   beforeEach(() => {
     TestBed.configureTestingModule({});

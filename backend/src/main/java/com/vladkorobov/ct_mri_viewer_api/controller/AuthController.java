@@ -2,14 +2,20 @@ package com.vladkorobov.ct_mri_viewer_api.controller;
 
 import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.AuthDTO;
 import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.SignupDTO;
+import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.UserResponse;
 import com.vladkorobov.ct_mri_viewer_api.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import static org.springframework.http.HttpStatus.CREATED;
 import static org.springframework.http.HttpStatus.OK;
@@ -27,7 +33,7 @@ public class AuthController {
     /**
      * Public APIs called when registering an employee
      *
-     * @param authDTO
+     * @param SignupDTO
      * @return ResponseEntity
      * **/
     @PostMapping(path = "/register")
@@ -78,4 +84,17 @@ public class AuthController {
         return "An Admin or Employee can hit this rout. Employees name is " + authentication.getName();
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getCurrentUser(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        List<String> roles = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        return ResponseEntity.ok(new UserResponse(authentication.getName(), roles));
+    }
 }

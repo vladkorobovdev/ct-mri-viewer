@@ -1,8 +1,8 @@
-import { Auth } from './auth';
+import { AuthService } from './auth-service';
 
-describe('Auth', () => {
+describe('AuthService', () => {
   it('should create an instance', () => {
-    const directive = new Auth();
+    const directive = new AuthService();
     expect(directive).toBeTruthy();
   });
 });

@@ -1,16 +1,17 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { Auth } from './auth';
+import { AuthService } from './auth-service';
 
 export const authGuard: CanActivateFn = async (route, state) => {
-  const authService = inject(Auth);
+  const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (await authService.getAccessToken()) {
+  const isLoggedIn = await authService.checkSession();
+
+  if (isLoggedIn) {
     return true;
   }
 
-  // if a user is not logged in, navigate him to the login page and then get him back
   return router.createUrlTree(['/auth'], {
     queryParams: { returnUrl: state.url },
   });

@@ -1,18 +1,19 @@
 import { CanActivateFn, Router } from '@angular/router';
-import { UserRole } from './roles';
 import { inject } from '@angular/core';
-import { Auth } from '../auth/auth';
+import { UserRole } from './roles';
+import { AuthService } from '../auth/auth-service';
 
 export const roleGuard = (allowedRoles: UserRole[]): CanActivateFn => {
   return async () => {
-    const authService = inject(Auth);
+    const authService = inject(AuthService);
     const router = inject(Router);
 
-    // TODO: handle roles
-    // const userRole = authService.getUserRole() as UserRole | null;
+    const isLoggedIn = await authService.checkSession();
+    if (!isLoggedIn) {
+      return router.createUrlTree(['/auth']);
+    }
 
-    const userRole = 'patient'
-    if (!userRole || !allowedRoles.includes(userRole)) {
+    if (!authService.hasAnyRole(allowedRoles)) {
       return router.createUrlTree(['/forbidden']);
     }
 
@@ -21,16 +22,18 @@ export const roleGuard = (allowedRoles: UserRole[]): CanActivateFn => {
 };
 
 export const roleRedirectGuard: CanActivateFn = async () => {
-  const authService = inject(Auth);
+  const authService = inject(AuthService);
   const router = inject(Router);
 
-  // TODO: handle roles
-  // const userRole = authService.getUserRole() as UserRole | null;
-  const userRole = 'patient';
+  const isLoggedIn = await authService.checkSession();
+  if (!isLoggedIn) {
+    return router.createUrlTree(['/auth']);
+  }
+
+  const userRole = authService.getPrimaryRole();
   if (!userRole) {
     return router.createUrlTree(['/forbidden']);
   }
 
   return router.createUrlTree([`/dashboard/${userRole}`]);
 };
-

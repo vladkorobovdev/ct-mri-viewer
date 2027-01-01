@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Auth } from '../../../../core/auth/auth';
+import { AuthService } from '../../../../core/auth/auth-service';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
@@ -10,30 +10,30 @@ import { ActivatedRoute, Router } from '@angular/router';
   templateUrl: './login.page.html',
 })
 export class LoginPage {
-  private authService = inject(Auth);
+  private authService = inject(AuthService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
   loginForm = this.fb.nonNullable.group({
-    email: ['', [Validators.required]],
+    email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
   });
 
-  async onSubmit() {
+  onSubmit() {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
 
     const payload = this.loginForm.getRawValue();
-    const res = await this.authService.signIn(payload.email, payload.password);
-
-    await this.authService.signIn(payload.email, payload.password);
-
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
-    const safeUrl = returnUrl.startsWith('/') ? returnUrl : '/'; // Open Redirect protection - Internal-only redirects (Restrict redirects to internal URLs / same domain)
-
-    await this.router.navigateByUrl(safeUrl);
+    this.authService.signIn({ email: payload.email, password: payload.password }).subscribe({
+      next: (res) => {
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
+        const safeUrl = returnUrl.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/';
+        this.router.navigateByUrl(safeUrl);
+      },
+      error: (err) => console.log(err),
+    });
   }
 }

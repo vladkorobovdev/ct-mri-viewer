@@ -5,7 +5,7 @@ import { filter, map, startWith } from 'rxjs';
 import { ROLE_NAVIGATION } from '../../../core/access/navigation.config';
 import { UserRole } from '../../../core/access/roles';
 import { SidebarNav } from '../sidebar-nav/sidebar-nav';
-import { Auth } from '../../../core/auth/auth';
+import { AuthService } from '../../../core/auth/auth-service';
 
 @Component({
   selector: 'app-dashboard-shell',
@@ -16,7 +16,7 @@ import { Auth } from '../../../core/auth/auth';
 export class DashboardShell {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private authService = inject(Auth);
+  private authService = inject(AuthService);
 
   private navEnd$ = this.router.events.pipe(
     filter((e): e is NavigationEnd => e instanceof NavigationEnd),
@@ -52,8 +52,10 @@ export class DashboardShell {
 
   async onLogout(): Promise<void> {
     try {
-      await this.authService.signOut();
-      await this.router.navigate(['/auth']);
+      this.authService.logout().subscribe({
+        next: async () => await this.router.navigate(['/auth']),
+        error: err => console.log("Error: ", err)
+      });
     } catch (error) {
       console.error('Error while logging out:', error);
     }

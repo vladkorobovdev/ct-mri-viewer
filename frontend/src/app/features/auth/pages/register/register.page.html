@@ -14,15 +14,15 @@
   </div>
 
   <div class="form-group">
-    <label for="reg-lastname" class="form-label">Nazwisko</label>
+    <label for="reg-secondname" class="form-label">Nazwisko</label>
     <input
-      id="reg-lastname"
+      id="reg-secondname"
       type="text"
-      formControlName="lastName"
+      formControlName="secondName"
       placeholder="Kowalski"
       class="form-input"
     />
-    @if (registerForm.controls.lastName.touched && registerForm.controls.lastName.invalid) {
+    @if (registerForm.controls.secondName.touched && registerForm.controls.secondName.invalid) {
       <span class="error-msg">Wpisz nazwisko</span>
     }
   </div>
