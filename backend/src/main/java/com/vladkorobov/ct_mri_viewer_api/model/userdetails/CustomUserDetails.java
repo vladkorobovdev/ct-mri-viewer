@@ -30,7 +30,7 @@ public record CustomUserDetails(User user) implements org.springframework.securi
 
     @Override
     public boolean isAccountNonLocked() {
-        return this.user.isLocked();
+        return !this.user.isLocked();
     }
 
     @Override

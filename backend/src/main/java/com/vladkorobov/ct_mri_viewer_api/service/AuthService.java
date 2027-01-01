@@ -1,15 +1,19 @@
 package com.vladkorobov.ct_mri_viewer_api.service;
 
+import com.vladkorobov.ct_mri_viewer_api.model.Patient;
 import com.vladkorobov.ct_mri_viewer_api.model.Role;
 import com.vladkorobov.ct_mri_viewer_api.model.User;
 import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.AuthDTO;
+import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.CreateAdminDTO;
 import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.SignupDTO;
 import com.vladkorobov.ct_mri_viewer_api.model.enumeration.UserRole;
+import com.vladkorobov.ct_mri_viewer_api.repository.PatientRepository;
 import com.vladkorobov.ct_mri_viewer_api.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -23,6 +27,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.session.data.redis.RedisIndexedSessionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
@@ -38,6 +43,7 @@ public class AuthService {
     private String adminEmail;
 
     private final UserRepository userRepository;
+    private final PatientRepository patientRepository;
 
     private final PasswordEncoder passwordEncoder;
 
@@ -53,6 +59,7 @@ public class AuthService {
 
     public AuthService(
             UserRepository userRepository,
+            PatientRepository patientRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authManager,
             RedisIndexedSessionRepository redisIndexedSessionRepository, // TODO: replace it with the other interface e.g. SessionRepository<? extends Session> etc.
@@ -60,6 +67,7 @@ public class AuthService {
             SecurityContextRepository securityContextRepository
     ) {
         this.userRepository = userRepository;
+        this.patientRepository = patientRepository;
         this.passwordEncoder = passwordEncoder;
         this.authManager = authManager;
         this.redisIndexedSessionRepository = redisIndexedSessionRepository;
@@ -75,33 +83,65 @@ public class AuthService {
      * @throws IllegalStateException is thrown when a user email does not exist
      * @return String
      * **/
-    public String register(SignupDTO dto) {
-        String email = dto.email().trim();
-
-        Optional<User> exists = userRepository
-                .findByPrincipal(email);
-
-        if (exists.isPresent()) {
-            throw new IllegalStateException(email + " exists");
+    @Transactional
+    public Patient registerPatient(SignupDTO dto) {
+        if (userRepository.existsByEmail(dto.email())) {
+            throw new IllegalArgumentException("Email already in use");
+        }
+        if (userRepository.existsByPhone(dto.phone())) {
+            throw new IllegalArgumentException("Phone already in use");
+        }
+        if (patientRepository.existsByPesel(dto.pesel())) {
+            throw new IllegalArgumentException("PESEL already in use");
         }
 
-        var user = new User();
-        user.setFirstName(dto.firstName());
-        user.setSecondName(dto.secondName());
-        user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(dto.password()));
-        user.setLocked(true);
-        user.setAccountNonExpired(true);
-        user.setCredentialsNonExpired(true);
-        user.setEnabled(true);
-        user.addRole(new Role(UserRole.PATIENT));
+        Patient patient = new Patient();
+        patient.setFirstName(dto.firstName());
+        patient.setLastName(dto.lastName());
+        patient.setEmail(dto.email());
+        patient.setPhone(dto.phone());
+        patient.setPasswordHash(passwordEncoder.encode(dto.password()));
+        patient.setPesel(dto.pesel());
 
-        if (adminEmail.equals(email)) {
-            user.addRole(new Role(UserRole.ADMIN));
+        patient.setEnabled(true);
+        patient.setAccountNonExpired(true);
+        patient.setCredentialsNonExpired(true);
+        patient.setLocked(false);
+
+        Role patientRole = new Role();
+        patientRole.setRole(UserRole.PATIENT);
+        patient.addRole(patientRole);
+
+        return patientRepository.save(patient);
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public User createAdmin(CreateAdminDTO dto) {
+        if (userRepository.existsByEmail(dto.email())) {
+            throw new IllegalArgumentException("Email already in use");
+        }
+        if (userRepository.existsByPhone(dto.phone())) {
+            throw new IllegalArgumentException("Phone already in use");
         }
 
-        userRepository.save(user);
-        return "Register!";
+        User admin = new User();
+        admin.setFirstName(dto.firstName());
+        admin.setLastName(dto.secondName());
+        admin.setEmail(dto.email());
+        admin.setPhone(dto.phone());
+        admin.setPasswordHash(passwordEncoder.encode(dto.password()));
+
+        admin.setEnabled(true);
+        admin.setAccountNonExpired(true);
+        admin.setCredentialsNonExpired(true);
+        admin.setLocked(false);
+
+        Role adminRole = new Role();
+        adminRole.setRole(UserRole.ADMIN);
+        admin.addRole(adminRole);
+
+        return userRepository.save(admin);
     }
 
     /**

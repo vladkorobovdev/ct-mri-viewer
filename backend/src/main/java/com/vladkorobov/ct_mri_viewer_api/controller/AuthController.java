@@ -1,6 +1,7 @@
 package com.vladkorobov.ct_mri_viewer_api.controller;
 
 import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.AuthDTO;
+import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.CreateAdminDTO;
 import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.SignupDTO;
 import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.UserResponse;
 import com.vladkorobov.ct_mri_viewer_api.service.AuthService;
@@ -33,14 +34,14 @@ public class AuthController {
     /**
      * Public APIs called when registering an employee
      *
-     * @param SignupDTO
+     * @param dto
      * @return ResponseEntity
      * **/
     @PostMapping(path = "/register")
     public ResponseEntity<?> register(@Valid @RequestBody SignupDTO dto) {
         return ResponseEntity
                 .status(CREATED)
-                .body(this.authService.register(dto));
+                .body(this.authService.registerPatient(dto));
     }
 
     /**
@@ -96,5 +97,12 @@ public class AuthController {
                 .toList();
 
         return ResponseEntity.ok(new UserResponse(authentication.getName(), roles));
+    }
+
+    @PostMapping("/create-admin")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> createAdmin(@RequestBody CreateAdminDTO dto) {
+        authService.createAdmin(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

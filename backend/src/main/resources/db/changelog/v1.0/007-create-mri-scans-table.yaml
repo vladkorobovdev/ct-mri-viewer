@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1.0-create-mri-scans
+      author: vladkorobovdev
+      changes:
+        - createTable:
+            tableName: mri_scans
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: patient_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: technician_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+              - column:
+                  name: doctor_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+              - column:
+                  name: scan_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: parameters
+                  type: text
+                  constraints:
+                    nullable: true
+              - column:
+                  name: medical_description
+                  type: text
+                  constraints:
+                    nullable: true
+              - column:
+                  name: status
+                  type: varchar(30)
+                  defaultValue: UNVERIFIED
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rejection_reason
+                  type: text
+                  constraints:
+                    nullable: true
+              - column:
+                  name: is_external
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

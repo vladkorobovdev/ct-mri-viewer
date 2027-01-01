@@ -34,11 +34,14 @@ public class User implements Serializable {
     @Column(name = "first_name", nullable = false, length = 50)
     private String firstName;
 
-    @Column(name = "second_name", nullable = false, length = 50)
-    private String secondName;
+    @Column(name = "last_name", nullable = false, length = 50)
+    private String lastName;
 
     @Column(name = "email", nullable = false, unique = true)
     private String email;
+
+    @Column(name = "phone", nullable = false, unique = true)
+    private String phone;
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
@@ -65,10 +68,8 @@ public class User implements Serializable {
     }
 
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return this
-                .roles
-                .stream() //
-                .map(role -> new SimpleGrantedAuthority(role.getRole().toString()))
+        return this.roles.stream()
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getRole().name()))
                 .collect(Collectors.toSet());
     }
 

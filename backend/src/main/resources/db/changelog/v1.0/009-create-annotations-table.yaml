@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1.0-create-annotations
+      author: vladkorobovdev
+      changes:
+        - createTable:
+            tableName: annotations
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: dicom_file_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: doctor_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tool_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: coordinates_json
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content
+                  type: text
+                  constraints:
+                    nullable: true
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false

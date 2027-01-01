@@ -19,12 +19,18 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: second_name
+                  name: last_name
                   type: varchar(50)
                   constraints:
                     nullable: false
               - column:
                   name: email
+                  type: varchar(255)
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: phone
                   type: varchar(255)
                   constraints:
                     unique: true
