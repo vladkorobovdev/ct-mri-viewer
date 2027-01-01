@@ -1,4 +1,4 @@
-package com.vladkorobov.ct_mri_viewer_api.model.dto;
+package com.vladkorobov.ct_mri_viewer_api.model.dto.auth;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.json.Json;

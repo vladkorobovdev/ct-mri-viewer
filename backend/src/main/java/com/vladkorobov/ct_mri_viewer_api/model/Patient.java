@@ -9,7 +9,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "patients")
-@PrimaryKeyJoinColumn(name = "id")
+@PrimaryKeyJoinColumn(name = "user_id")
 @Getter
 @Setter
 public class Patient extends User {

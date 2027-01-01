@@ -7,7 +7,7 @@ databaseChangeLog:
             tableName: technicians
             columns:
               - column:
-                  name: id
+                  name: user_id
                   type: bigint
                   constraints:
                     primaryKey: true

@@ -1,6 +1,8 @@
 package com.vladkorobov.ct_mri_viewer_api.controller;
 
-import com.vladkorobov.ct_mri_viewer_api.model.dto.AuthDTO;
+import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.AuthDTO;
+import com.vladkorobov.ct_mri_viewer_api.model.dto.auth.SignupDTO;
+import com.vladkorobov.ct_mri_viewer_api.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -29,10 +31,10 @@ public class AuthController {
      * @return ResponseEntity
      * **/
     @PostMapping(path = "/register")
-    public ResponseEntity<?> register(@Valid @RequestBody AuthDTO authDTO) {
+    public ResponseEntity<?> register(@Valid @RequestBody SignupDTO dto) {
         return ResponseEntity
                 .status(CREATED)
-                .body(this.authService.register(authDTO));
+                .body(this.authService.register(dto));
     }
 
     /**

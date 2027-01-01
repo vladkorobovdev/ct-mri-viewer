@@ -1,7 +1,6 @@
 package com.vladkorobov.ct_mri_viewer_api.model.userdetails;
 
-import com.github.vladkorobovdev.session_authentication.repository.EmployeeRepository;
-import org.springframework.security.core.userdetails.UserDetails;
+import com.vladkorobov.ct_mri_viewer_api.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -9,18 +8,18 @@ import org.springframework.stereotype.Service;
 @Service(value = "detailService")
 public class DetailService implements UserDetailsService {
 
-    private final EmployeeRepository employeeRepo;
+    private final UserRepository userRepository;
 
-    public DetailService(EmployeeRepository employeeRepo) {
-        this.employeeRepo = employeeRepo;
+    public DetailService(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     @Override
-    public UserDetails loadUserByUsername(String principal) throws UsernameNotFoundException {
+    public org.springframework.security.core.userdetails.UserDetails loadUserByUsername(String principal) throws UsernameNotFoundException {
         return this
-                .employeeRepo
+                .userRepository
                 .findByPrincipal(principal)
-                .map(EmployeeDetails::new) //
+                .map(CustomUserDetails::new) //
                 .orElseThrow(() -> new UsernameNotFoundException(principal + " not found"));
     }
 

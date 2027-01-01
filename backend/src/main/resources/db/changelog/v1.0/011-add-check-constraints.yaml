@@ -1,16 +1,16 @@
 databaseChangeLog:
   - changeSet:
-      id: 1.0-chk-users-role
+      id: 1.0-chk-roles-role
       author: vladkorobovdev
       changes:
         - sql:
             sql: >
-              ALTER TABLE users
-              ADD CONSTRAINT chk_users_role
+              ALTER TABLE roles
+              ADD CONSTRAINT chk_roles_role
               CHECK (role IN ('PATIENT', 'DOCTOR', 'TECHNICIAN', 'ADMIN'));
       rollback:
         - sql:
-            sql: ALTER TABLE users DROP CONSTRAINT chk_users_role;
+            sql: ALTER TABLE roles DROP CONSTRAINT chk_roles_role;
 
   - changeSet:
       id: 1.0-chk-appointments-status
